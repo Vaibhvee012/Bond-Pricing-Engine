@@ -1,0 +1,97 @@
+[
+  {
+    "id": "GSEC-30-360",
+    "coupon_percent": "7.10",
+    "issue_date": "2023-01-01",
+    "maturity": "2028-01-01",
+    "frequency": 2,
+    "day_count": "30/360 ISDA bond basis",
+    "redemption_percent": "100",
+    "eom": false,
+    "pay_adjust": "none"
+  },
+  {
+    "id": "ANNUAL-ACT365-HOL",
+    "coupon_percent": "5.25",
+    "issue_date": "2023-10-15",
+    "maturity": "2028-10-15",
+    "frequency": 1,
+    "day_count": "ACT/365F",
+    "redemption_percent": "100",
+    "eom": false,
+    "pay_adjust": "following",
+    "calendar": {
+      "holidays": ["2024-10-15", "2026-10-15"],
+      "weekend": [5, 6]
+    }
+  },
+  {
+    "id": "MONTHLY-30E360",
+    "coupon_percent": "4.80",
+    "issue_date": "2024-01-31",
+    "maturity": "2025-01-31",
+    "frequency": 12,
+    "day_count": "30E/360",
+    "redemption_percent": "100",
+    "eom": true,
+    "pay_adjust": "modified_following"
+  },
+  {
+    "id": "ZERO-COUPON",
+    "coupon_percent": "0",
+    "issue_date": "2024-01-01",
+    "maturity": "2027-01-01",
+    "frequency": 1,
+    "day_count": "ACT/365F",
+    "redemption_percent": "100"
+  },
+  {
+    "id": "QUARTERLY-ICMA-STUB",
+    "coupon_percent": "6.40",
+    "issue_date": "2024-02-15",
+    "maturity": "2026-01-15",
+    "frequency": 4,
+    "day_count": "ACT/ACT ICMA",
+    "redemption_percent": "100",
+    "eom": false,
+    "pay_adjust": "following"
+  },
+  {
+    "id": "AMORTISING-25PCT",
+    "coupon_percent": "5.90",
+    "issue_date": "2024-01-01",
+    "maturity": "2027-01-01",
+    "frequency": 2,
+    "day_count": "ACT/ACT ICMA",
+    "redemption_percent": "100",
+    "amortization": [
+      {
+        "coupon_date": "2025-01-01",
+        "fraction_of_original_face": "0.25"
+      },
+      {
+        "coupon_date": "2026-01-01",
+        "fraction_of_original_face": "0.25"
+      }
+    ]
+  },
+  {
+    "id": "LEAP-ACTACT-ISDA",
+    "coupon_percent": "3.75",
+    "issue_date": "2023-02-28",
+    "maturity": "2027-02-28",
+    "frequency": 1,
+    "day_count": "ACT/ACT ISDA",
+    "redemption_percent": "100"
+  },
+  {
+    "id": "PREMIUM-REDEMPTION",
+    "coupon_percent": "4.10",
+    "issue_date": "2024-06-30",
+    "maturity": "2029-06-30",
+    "frequency": 2,
+    "day_count": "ACT/365F",
+    "redemption_percent": "105",
+    "eom": true
+  }
+]

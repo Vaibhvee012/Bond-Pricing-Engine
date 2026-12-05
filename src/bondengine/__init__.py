@@ -27,6 +27,14 @@ from bondengine.reference import (
 from bondengine.batch import BatchRisk, BondBatch, Solution
 from bondengine.curve import ZeroCurve
 from bondengine.demand import DemandCurve, fit_constant_elasticity
+from bondengine.io import (
+    OrderBookEntry,
+    Quote,
+    load_bonds_json,
+    load_curve_csv,
+    load_order_book_csv,
+    load_quotes_csv,
+)
 
 __all__ = [
     "BondEngineError",
@@ -38,6 +46,8 @@ __all__ = [
     "DayCount",
     "DemandCurve",
     "PricingError",
+    "OrderBookEntry",
+    "Quote",
     "ScheduleError",
     "SchedulePeriod",
     "SettledFlows",
@@ -49,6 +59,10 @@ __all__ = [
     "clean_price",
     "dirty_price",
     "fit_constant_elasticity",
+    "load_bonds_json",
+    "load_curve_csv",
+    "load_order_book_csv",
+    "load_quotes_csv",
     "risk",
     "round_quote",
     "settled_flows",
