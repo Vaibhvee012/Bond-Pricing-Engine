@@ -15,6 +15,15 @@ from bondengine.schedule import (
     build_schedule,
     settled_flows,
 )
+from bondengine.conventions import YieldConvention
+from bondengine.reference import (
+    RiskMetrics,
+    clean_price,
+    dirty_price,
+    risk,
+    round_quote,
+    solve_yield,
+)
 
 __all__ = [
     "BondEngineError",
@@ -27,7 +36,14 @@ __all__ = [
     "SchedulePeriod",
     "SettledFlows",
     "TermSheetError",
+    "YieldConvention",
     "build_schedule",
+    "clean_price",
+    "dirty_price",
+    "risk",
+    "round_quote",
     "settled_flows",
+    "solve_yield",
     "year_fraction",
+    "RiskMetrics",
 ]
