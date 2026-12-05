@@ -72,6 +72,8 @@ class Bond:
         self._validate_amortization()
 
     def _validate_amortization(self) -> None:
+        if not self.amortization:
+            return
         coupon_dates = set(_coupon_dates(self))
         total = Fraction()
         previous_date: date | None = None

@@ -35,6 +35,7 @@ from bondengine.io import (
     load_order_book_csv,
     load_quotes_csv,
 )
+from bondengine.synthetic import generate_bonds
 
 __all__ = [
     "BondEngineError",
@@ -59,6 +60,7 @@ __all__ = [
     "clean_price",
     "dirty_price",
     "fit_constant_elasticity",
+    "generate_bonds",
     "load_bonds_json",
     "load_curve_csv",
     "load_order_book_csv",
