@@ -24,10 +24,13 @@ from bondengine.reference import (
     round_quote,
     solve_yield,
 )
+from bondengine.batch import BatchRisk, BondBatch, Solution
 
 __all__ = [
     "BondEngineError",
     "Bond",
+    "BondBatch",
+    "BatchRisk",
     "BusinessDayConvention",
     "Calendar",
     "DayCount",
@@ -35,6 +38,7 @@ __all__ = [
     "ScheduleError",
     "SchedulePeriod",
     "SettledFlows",
+    "Solution",
     "TermSheetError",
     "YieldConvention",
     "build_schedule",
