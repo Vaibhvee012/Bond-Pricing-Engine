@@ -128,6 +128,7 @@ class SettledFlows:
     t_act365: tuple[Fraction, ...]
     pay_dates: tuple[date, ...]
     frequency: int = 1
+    settlement_date: date | None = None
 
 
 def build_schedule(bond: Bond) -> tuple[SchedulePeriod, ...]:
@@ -246,7 +247,7 @@ def settled_flows(bond: Bond, settle: date) -> SettledFlows:
 
     future = tuple(period for period in schedule if period.pay_date > settle)
     if not future:
-        return SettledFlows((), accrued, (), (), (), bond.frequency)
+        return SettledFlows((), accrued, (), (), (), bond.frequency, settle)
 
     anchor = next(
         (index for index, period in enumerate(schedule) if period.accrual_end >= settle),
@@ -270,7 +271,9 @@ def settled_flows(bond: Bond, settle: date) -> SettledFlows:
     t_act365 = tuple(
         Fraction((pay_date - settle).days, 365) for pay_date in pay_dates
     )
-    return SettledFlows(future, accrued, n_street, t_act365, pay_dates, bond.frequency)
+    return SettledFlows(
+        future, accrued, n_street, t_act365, pay_dates, bond.frequency, settle
+    )
 
 
 def _coupon_dates(bond: Bond) -> tuple[date, ...]:

@@ -25,6 +25,7 @@ from bondengine.reference import (
     solve_yield,
 )
 from bondengine.batch import BatchRisk, BondBatch, Solution
+from bondengine.curve import ZeroCurve
 
 __all__ = [
     "BondEngineError",
@@ -41,6 +42,7 @@ __all__ = [
     "Solution",
     "TermSheetError",
     "YieldConvention",
+    "ZeroCurve",
     "build_schedule",
     "clean_price",
     "dirty_price",

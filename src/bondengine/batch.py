@@ -9,6 +9,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from bondengine.conventions import YieldConvention
+from bondengine.curve import ZeroCurve
 from bondengine.errors import PricingError
 from bondengine.schedule import SettledFlows
 
@@ -164,6 +165,103 @@ class BondBatch:
             raise PricingError("Risk calculation produced a non-finite result")
         return BatchRisk(*results)
 
+    def dirty_from_curve(
+        self, curve: ZeroCurve, spread: float | FloatArray = 0.0
+    ) -> FloatArray:
+        """Price cash flows from a zero curve plus a per-row annual spread."""
+        rates, times = self._curve_inputs(curve)
+        spreads = _yield_vector(spread, self.size, field="spread")
+        base = 1.0 + rates + spreads[:, None]
+        if np.any(base <= 0) or not np.all(np.isfinite(base)):
+            raise PricingError("Zero rates plus spread must produce positive discount bases")
+        with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+            prices = np.sum(
+                self.cashflows * np.power(base, -times),
+                axis=1,
+                dtype=np.float64,
+            )
+        if not np.all(np.isfinite(prices)):
+            raise PricingError("Curve pricing produced a non-finite result")
+        return prices
+
+    def z_spread(
+        self,
+        curve: ZeroCurve,
+        clean: float | FloatArray,
+        *,
+        max_iterations: int = 128,
+        price_tolerance: float = _PRICE_TOLERANCE,
+        spread_tolerance: float = _YIELD_TOLERANCE,
+    ) -> Solution:
+        """Solve per-row constant annual z-spreads for observed clean prices."""
+        if (
+            not isinstance(max_iterations, int)
+            or isinstance(max_iterations, bool)
+            or max_iterations <= 0
+        ):
+            raise PricingError("max_iterations must be a positive integer")
+        if (
+            not np.isfinite(price_tolerance)
+            or not np.isfinite(spread_tolerance)
+            or price_tolerance <= 0
+            or spread_tolerance <= 0
+        ):
+            raise PricingError("Solver tolerances must be finite and positive")
+
+        rates, times = self._curve_inputs(curve)
+        targets = _yield_vector(clean, self.size, field="clean")
+        targets = targets + self.accrued_interest
+        low = np.full(self.size, _LOWER_YIELD, dtype=np.float64)
+        high = np.full(self.size, _UPPER_YIELD, dtype=np.float64)
+        low_prices, low_valid = self._curve_price_at(rates, times, low)
+        high_prices, high_valid = self._curve_price_at(rates, times, high)
+        valid = (
+            (targets > 0)
+            & low_valid
+            & high_valid
+            & (targets <= low_prices)
+            & (targets >= high_prices)
+        )
+        current = (low + high) / 2
+        spreads = np.zeros(self.size, dtype=np.float64)
+        converged = np.zeros(self.size, dtype=np.bool_)
+
+        for _ in range(max_iterations):
+            active = valid & ~converged
+            if not np.any(active):
+                break
+            prices, price_valid = self._curve_price_at(rates, times, current)
+            valid &= price_valid
+            residual = prices - targets
+            newly_converged = active & (np.abs(residual) <= price_tolerance)
+            spreads[newly_converged] = current[newly_converged]
+            converged |= newly_converged
+
+            moving = active & ~newly_converged
+            lower_update = moving & (residual > 0)
+            upper_update = moving & (residual < 0)
+            low[lower_update] = current[lower_update]
+            high[upper_update] = current[upper_update]
+
+            derivative = self._curve_price_derivative(rates, times, current)
+            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+                newton = current - residual / derivative
+            midpoint = (low + high) / 2
+            safe_newton = (
+                np.isfinite(newton)
+                & (newton > low)
+                & (newton < high)
+                & (np.abs(derivative) > np.finfo(np.float64).tiny)
+            )
+            candidate = np.where(safe_newton, newton, midpoint)
+            narrow = moving & ((high - low) <= spread_tolerance)
+            spreads[narrow] = midpoint[narrow]
+            converged |= narrow
+            still_moving = moving & ~narrow
+            current[still_moving] = candidate[still_moving]
+
+        return Solution(spreads, converged)
+
     def solve_yield(
         self,
         target_price: float | FloatArray,
@@ -279,6 +377,54 @@ class BondBatch:
                 axis=1,
             )
         return derivative
+
+    def _curve_inputs(self, curve: ZeroCurve) -> tuple[FloatArray, FloatArray]:
+        if not isinstance(curve, ZeroCurve):
+            raise PricingError("curve must be a ZeroCurve")
+        rates = np.zeros_like(self.cashflows)
+        times = np.zeros_like(self.exponents)
+        for row_index, flow in enumerate(self.flows):
+            if flow.settlement_date != curve.valuation_date:
+                raise PricingError(
+                    f"Curve valuation_date must match settlement date for row {row_index}"
+                )
+            for column, period in enumerate(flow.cashflows):
+                rates[row_index, column] = curve.zero_rate(period.pay_date)
+                times[row_index, column] = (
+                    period.pay_date - curve.valuation_date
+                ).days / 365.0
+        return rates, times
+
+    def _curve_price_at(
+        self, rates: FloatArray, times: FloatArray, spreads: FloatArray
+    ) -> tuple[FloatArray, BoolArray]:
+        base = 1.0 + rates + spreads[:, None]
+        valid = np.all(np.isfinite(base) & (base > 0), axis=1)
+        prices = np.zeros(self.size, dtype=np.float64)
+        if np.any(valid):
+            with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+                values = np.sum(
+                    self.cashflows[valid]
+                    * np.power(base[valid], -times[valid]),
+                    axis=1,
+                )
+            finite = np.isfinite(values)
+            valid_indices = np.flatnonzero(valid)
+            prices[valid_indices[finite]] = values[finite]
+            valid[valid_indices[~finite]] = False
+        return prices, valid
+
+    def _curve_price_derivative(
+        self, rates: FloatArray, times: FloatArray, spreads: FloatArray
+    ) -> FloatArray:
+        base = 1.0 + rates + spreads[:, None]
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            return -np.sum(
+                self.cashflows
+                * times
+                * np.power(base, -times - 1.0),
+                axis=1,
+            )
 
 
 def _yield_vector(
