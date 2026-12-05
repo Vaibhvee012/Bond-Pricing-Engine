@@ -11,6 +11,15 @@ dependencies = [
     "numpy==2.3.5",
 ]
 
+<<<<<<< HEAD
+=======
+[project.optional-dependencies]
+test = [
+    "hypothesis==6.140.3",
+    "pytest==8.4.2",
+]
+
+>>>>>>> 49df2d2 (feat: exact day-count conventions with tests)
 [tool.setuptools]
 package-dir = {"" = "src"}
 
