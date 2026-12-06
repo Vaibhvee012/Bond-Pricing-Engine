@@ -1,0 +1,13 @@
+[33me747862[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m docs: add Docker setup, Make targets, README, and submission notes
+[33md426797[m test: add property-based and stress invariants
+[33m0e58fc4[m feat: add CLI demo and benchmark
+[33m03283f9[m feat: add strict loaders and sample data
+[33m7685438[m feat: add price elasticity of demand
+[33me07f6f3[m feat: add zero curve and z-spread
+[33m775dec5[m feat: add vectorised pricing, solver, and analytic risk
+[33maa4ec67[m feat: add yield conventions and Decimal reference engine
+[33mda24e8a[m feat: add term sheet, schedule generation, and settlement flows
+[33m04973d1[m feat: add business-day calendar and adjustments
+[33m0a794cf[m feat: add business-day calendar and adjustments
+[33mbc5e64c[m feat: exact day-count conventions with tests
+[33mcdeab75[m chore: project skeleton and error types
