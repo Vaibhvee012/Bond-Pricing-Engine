@@ -42,7 +42,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run_demo() -> None:
-    data_path = Path(__file__).resolve().parents[2] / "data" / "bonds.json"
+    data_path = Path.cwd() / "data" / "bonds.json"
+    if not data_path.is_file():
+        data_path = Path(__file__).resolve().parents[2] / "data" / "bonds.json"
     bonds = load_bonds_json(data_path)
     settlement = date(2025, 1, 15)
     flows = tuple(settled_flows(bond, settlement) for bond in bonds)
